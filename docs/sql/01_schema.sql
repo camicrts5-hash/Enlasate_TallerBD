@@ -198,6 +198,7 @@ CREATE TABLE enlasate.recibo (
     fecha_pago          TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     metodo_pago         VARCHAR(15)   NOT NULL,
     monto               NUMERIC(10,2) NOT NULL,
+    estado              VARCHAR(12)   NOT NULL DEFAULT 'Pagado',
     CONSTRAINT pk_recibo PRIMARY KEY (id_recibo),
     CONSTRAINT fk_recibo_cliente FOREIGN KEY (id_cliente)
         REFERENCES enlasate.cliente (id_cliente) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -209,7 +210,8 @@ CREATE TABLE enlasate.recibo (
     CONSTRAINT ck_recibo_mes CHECK (mes_correspondiente ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
     CONSTRAINT ck_recibo_metodo CHECK (
         metodo_pago IN ('Efectivo', 'Transferencia', 'Tarjeta', 'Deposito')),
-    CONSTRAINT ck_recibo_monto CHECK (monto > 0)
+    CONSTRAINT ck_recibo_monto CHECK (monto > 0),
+    CONSTRAINT ck_recibo_estado CHECK (estado IN ('Pagado', 'Pendiente', 'Cancelado'))
 );
 
 CREATE INDEX idx_recibo_cliente  ON enlasate.recibo (id_cliente);
@@ -388,14 +390,15 @@ $$;
 
 CREATE OR REPLACE FUNCTION enlasate.fn_clientes_morosos_mes(p_mes VARCHAR)
 RETURNS TABLE (id_cliente INTEGER, cliente TEXT, colonia VARCHAR,
-               municipio VARCHAR, telefono VARCHAR)
+               municipio VARCHAR, telefono VARCHAR, estado VARCHAR)
 LANGUAGE sql
 AS $$
     SELECT c.id_cliente,
            p.nombre || ' ' || p.apellido,
            col.nombre,
            mun.nombre,
-           p.telefono
+           p.telefono,
+           c.estado_servicio
       FROM enlasate.cliente   c
       JOIN enlasate.persona   p   ON p.id_persona    = c.id_persona
       JOIN enlasate.direccion d   ON d.id_direccion  = c.id_direccion
