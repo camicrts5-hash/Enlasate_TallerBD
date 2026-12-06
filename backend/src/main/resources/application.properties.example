@@ -1,0 +1,53 @@
+# =====================================================================
+#  Copia este archivo como application.properties y llena tus valores.
+#  El archivo application.properties NO se sube al repositorio.
+# =====================================================================
+spring.application.name=ENLASATE
+
+# ---------------------------------------------------------------------
+#  Base de datos PostgreSQL (Taller de BD)
+#  El backend usa el usuario restringido user_app, NO el superusuario.
+# ---------------------------------------------------------------------
+spring.datasource.url=jdbc:postgresql://localhost:5432/enlasate_db
+spring.datasource.username=user_app
+spring.datasource.password=CAMBIA_ESTA_CONTRASENA
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# Flyway desactivado: los scripts de la base se ejecutan aparte
+spring.flyway.enabled=false
+
+# JPA
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.show-sql=true
+spring.jpa.open-in-view=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+# ---------------------------------------------------------------------
+#  Seguridad (JWT)
+# ---------------------------------------------------------------------
+jwt.secret=CAMBIA_ESTO_POR_UNA_CLAVE_DE_64_BYTES
+jwt.expiration=86400000
+
+# ---------------------------------------------------------------------
+#  Correo (recuperacion de contrasena)
+# ---------------------------------------------------------------------
+app.mail.enabled=false
+app.mail.from=no-responder@tudominio.com
+app.frontend.url=http://localhost:5173
+
+spring.mail.host=localhost
+spring.mail.port=25
+spring.mail.username=
+spring.mail.password=
+spring.mail.properties.mail.smtp.auth=false
+spring.mail.properties.mail.smtp.starttls.enable=false
+
+# ---------------------------------------------------------------------
+#  Inicio de sesion con Google
+# ---------------------------------------------------------------------
+spring.security.oauth2.client.registration.google.client-id=TU_CLIENT_ID
+spring.security.oauth2.client.registration.google.client-secret=TU_CLIENT_SECRET
+spring.security.oauth2.client.registration.google.scope=openid,profile,email
+spring.security.oauth2.client.registration.google.redirect-uri={baseUrl}/login/oauth2/code/google
+
+server.forward-headers-strategy=framework
