@@ -57,15 +57,19 @@ public class ManejadorErroresBd {
         return ResponseEntity.status(estado).body(cuerpo);
     }
 
-    /** Quita el prefijo técnico que agrega el driver. */
+    /** Deja solo la primera línea del mensaje de PostgreSQL (sin el SQL interno). */
     private String limpiarMensaje(String mensaje) {
         if (mensaje == null) {
             return "Error desconocido";
         }
-        int corte = mensaje.indexOf("\n  Detail:");
+        String limpio = mensaje;
+        int corte = limpio.indexOf("\n");
         if (corte > 0) {
-            return mensaje.substring(0, corte).trim();
+            limpio = limpio.substring(0, corte);
         }
-        return mensaje.trim();
+        if (limpio.startsWith("ERROR: ")) {
+            limpio = limpio.substring(7);
+        }
+        return limpio.trim();
     }
 }

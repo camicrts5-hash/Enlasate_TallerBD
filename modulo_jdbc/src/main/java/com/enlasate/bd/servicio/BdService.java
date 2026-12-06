@@ -1,12 +1,13 @@
 package com.enlasate.bd.servicio;
 
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.simple.SimpleJdbcCall;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.sql.CallableStatement;
 import java.sql.Types;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,6 +17,12 @@ import java.util.Map;
  * Rúbrica 8.1: conexión JDBC estable (JdbcTemplate / Connection).
  * Rúbrica 8.2: consultas parametrizadas con "?" (evita inyección SQL).
  * Rúbrica 8.3: invocación directa de funciones y procedimientos.
+ *
+ * Nota sobre los procedimientos:
+ *   PostgreSQL exige la instrucción CALL para invocar un PROCEDURE.
+ *   El atajo JDBC {call ...} lo traduce el driver a SELECT, y PostgreSQL
+ *   responde que es un procedimiento (SQLState 42809). Por eso se usa
+ *   CallableStatement con "CALL ..." explícito.
  */
 @Service
 public class BdService {
@@ -65,10 +72,7 @@ public class BdService {
         return jdbcTemplate.queryForList(sql, estado, limite);
     }
 
-    /**
-     * Consulta con dos parámetros y búsqueda por texto.
-     * El "%" se concatena en SQL, el texto va como parámetro.
-     */
+    /** Consulta parametrizada con búsqueda por texto. */
     public List<Map<String, Object>> buscarCliente(String texto) {
         String sql = """
                 SELECT c.id_cliente,
@@ -97,52 +101,38 @@ public class BdService {
                 "SELECT * FROM enlasate.fn_asesor_cliente(?)", idCliente);
     }
 
-    public java.math.BigDecimal totalPagado(int idCliente) {
+    public BigDecimal totalPagado(int idCliente) {
         return jdbcTemplate.queryForObject(
                 "SELECT enlasate.fn_total_pagado_cliente(?)",
-                java.math.BigDecimal.class, idCliente);
+                BigDecimal.class, idCliente);
     }
 
     // -----------------------------------------------------------------
     // 8.3 y 8.4  Procedimiento almacenado con @Transactional
     //
-    // El método está anotado con @Transactional: si el procedimiento
-    // lanza una excepción (DataAccessException), Spring hace ROLLBACK
-    // automáticamente. Por eso la excepción NO se captura aquí, sino
-    // en el manejador global: si se capturara dentro, el rollback se
-    // perdería.
+    // El método lleva @Transactional: si el procedimiento lanza una
+    // excepción (DataAccessException), Spring hace ROLLBACK automático.
+    // La excepción NO se captura aquí, sino en ManejadorErroresBd.
     // -----------------------------------------------------------------
     @Transactional
     public Integer registrarPago(int idCliente, int idEmpleado, String mes,
-                                 String metodo, java.math.BigDecimal monto) {
+                                 String metodo, BigDecimal monto) {
 
-        SimpleJdbcCall llamada = new SimpleJdbcCall(jdbcTemplate)
-                .withSchemaName("enlasate")
-                .withProcedureName("sp_registrar_pago")
-                .declareParameters(
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_id_cliente", Types.INTEGER),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_id_empleado", Types.INTEGER),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_mes", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_metodo", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_monto", Types.NUMERIC),
-                        new org.springframework.jdbc.core.SqlOutParameter(
-                                "p_id_recibo", Types.INTEGER)
-                );
+        return jdbcTemplate.execute((ConnectionCallback<Integer>) conexion -> {
+            try (CallableStatement llamada = conexion.prepareCall(
+                    "CALL enlasate.sp_registrar_pago(?, ?, ?, ?, ?, ?)")) {
 
-        Map<String, Object> parametros = new HashMap<>();
-        parametros.put("p_id_cliente", idCliente);
-        parametros.put("p_id_empleado", idEmpleado);
-        parametros.put("p_mes", mes);
-        parametros.put("p_metodo", metodo);
-        parametros.put("p_monto", monto);
+                llamada.setInt(1, idCliente);
+                llamada.setInt(2, idEmpleado);
+                llamada.setString(3, mes);
+                llamada.setString(4, metodo);
+                llamada.setBigDecimal(5, monto);
+                llamada.registerOutParameter(6, Types.INTEGER);
 
-        Map<String, Object> salida = llamada.execute(parametros);
-        return (Integer) salida.get("p_id_recibo");
+                llamada.execute();
+                return llamada.getInt(6);
+            }
+        });
     }
 
     @Transactional
@@ -150,49 +140,29 @@ public class BdService {
                                     String email, int idColonia, String calle,
                                     String numero, int idPlan, int idAsesor) {
 
-        SimpleJdbcCall llamada = new SimpleJdbcCall(jdbcTemplate)
-                .withSchemaName("enlasate")
-                .withProcedureName("sp_registrar_cliente_completo")
-                .declareParameters(
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_nombre", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_apellido", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_telefono", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_email", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_id_colonia", Types.INTEGER),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_calle", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_numero", Types.VARCHAR),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_id_plan", Types.INTEGER),
-                        new org.springframework.jdbc.core.SqlParameter(
-                                "p_id_asesor", Types.INTEGER),
-                        new org.springframework.jdbc.core.SqlOutParameter(
-                                "p_id_cliente", Types.INTEGER)
-                );
+        return jdbcTemplate.execute((ConnectionCallback<Integer>) conexion -> {
+            try (CallableStatement llamada = conexion.prepareCall(
+                    "CALL enlasate.sp_registrar_cliente_completo(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
 
-        Map<String, Object> parametros = new HashMap<>();
-        parametros.put("p_nombre", nombre);
-        parametros.put("p_apellido", apellido);
-        parametros.put("p_telefono", telefono);
-        parametros.put("p_email", email);
-        parametros.put("p_id_colonia", idColonia);
-        parametros.put("p_calle", calle);
-        parametros.put("p_numero", numero);
-        parametros.put("p_id_plan", idPlan);
-        parametros.put("p_id_asesor", idAsesor);
+                llamada.setString(1, nombre);
+                llamada.setString(2, apellido);
+                llamada.setString(3, telefono);
+                llamada.setString(4, email);
+                llamada.setInt(5, idColonia);
+                llamada.setString(6, calle);
+                llamada.setString(7, numero);
+                llamada.setInt(8, idPlan);
+                llamada.setInt(9, idAsesor);
+                llamada.registerOutParameter(10, Types.INTEGER);
 
-        Map<String, Object> salida = llamada.execute(parametros);
-        return (Integer) salida.get("p_id_cliente");
+                llamada.execute();
+                return llamada.getInt(10);
+            }
+        });
     }
 
     // -----------------------------------------------------------------
-    // Consulta con JOIN para mostrar el modelo completo
+    // Vista con el modelo completo
     // -----------------------------------------------------------------
     public List<Map<String, Object>> vistaClienteCompleto(int limite) {
         return jdbcTemplate.queryForList("""
