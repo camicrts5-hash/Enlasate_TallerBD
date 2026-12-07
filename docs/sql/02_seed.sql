@@ -117,16 +117,16 @@ INSERT INTO enlasate.direccion (id_direccion, id_colonia, calle, numero, referen
 --              Admin / Empleado / Cliente)
 -- ---------------------------------------------------------------------
 INSERT INTO seguridad.usuario (id_usuario, id_persona, rol, usuario, password, estado_usuario) VALUES
-(1,  3,  'Admin',    'admin',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(2,  1,  'Empleado', 'erandi', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(3,  2,  'Empleado', 'karla',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(4,  4,  'Empleado', 'maria',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(5,  5,  'Empleado', 'jorge',  '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(6,  6,  'Cliente',  'camila', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(7,  7,  'Cliente',  'luis',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(8,  8,  'Cliente',  'ana',    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo'),
-(9,  19, 'Cliente',  'sofiaa', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Inactivo'),
-(10, 25, 'Cliente',  'rosa',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Activo');
+(1,  3,  'Admin',    'admin',  '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(2,  1,  'Empleado', 'erandi', '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(3,  2,  'Empleado', 'karla',  '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(4,  4,  'Empleado', 'maria',  '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(5,  5,  'Empleado', 'jorge',  '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(6,  6,  'Cliente',  'camila', '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(7,  7,  'Cliente',  'luis',   '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(8,  8,  'Cliente',  'ana',    '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo'),
+(9,  19, 'Cliente',  'sofiaa', '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Inactivo'),
+(10, 25, 'Cliente',  'rosa',   '$2a$10$MPx.8p8X6yaMXMG/X9zCxOcDRo9ceRCdbo2ohu4XO1h44PrpaEzKW', 'Activo');
 
 -- ---------------------------------------------------------------------
 -- planes, equipos y empleados
