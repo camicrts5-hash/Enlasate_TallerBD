@@ -19,8 +19,10 @@ Sistema de gestión administrativa y operativa para un proveedor de servicios de
 
 ---
 
-## Modelo relacional
+## Modelo Entidad-Relación
+![Diagrama de las 15 tablas](docs/3.png)
 
+## Diagrama Relacional
 ![Diagrama de las 15 tablas](docs/diagrama_15_tablas.png)
 
 La base de datos está normalizada hasta 3FN y dividida en cuatro esquemas:
